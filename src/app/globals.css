@@ -1,26 +1,173 @@
 @import "tailwindcss";
 
+/* ══════════════════════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════════════════════ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Backgrounds */
+  --bg:       #05050a;
+  --surface:  #0e0e18;
+  --surface2: #14141f;
+
+  /* Borders */
+  --border:   rgba(255,255,255,0.07);
+  --border-h: rgba(255,255,255,0.15);
+
+  /* Brand */
+  --accent:   #6c47ff;
+  --accent-h: #7d5aff;
+  --cyan:     #00d4ff;
+  --green:    #00e5a0;
+  --coral:    #ff6b6b;
+
+  /* Text */
+  --text:  #eeeef8;
+  --muted: #7878a0;
+  --faint: #4a4a6a;
+
+  /* Tailwind compat */
+  --color-bg:        var(--bg);
+  --color-surface:   var(--surface);
+  --color-surface-2: var(--surface2);
+  --color-border:    var(--border);
+  --color-accent:    var(--accent);
+  --color-accent-2:  var(--cyan);
+  --color-accent-3:  var(--green);
+  --color-text:      var(--text);
+  --color-muted:     var(--muted);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* ══════════════════════════════════════════════════════
+   BASE
+══════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
+
+::selection { background: var(--accent); color: #fff; }
+
+::-webkit-scrollbar        { width: 3px; }
+::-webkit-scrollbar-track  { background: var(--bg); }
+::-webkit-scrollbar-thumb  { background: var(--accent); border-radius: 4px; }
+
+/* ══════════════════════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════════════════════ */
+
+/* Gradient text */
+.g-text {
+  background: linear-gradient(120deg, #b794f4 0%, #76e4f7 50%, #68d391 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Navbar glass */
+.nav-glass {
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  background: rgba(5, 5, 10, 0.88);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+/* Eyebrow label */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Section header */
+.section-title {
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: var(--text);
+}
+
+/* Card base */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.card:hover {
+  border-color: var(--border-h);
+  transform: translateY(-3px);
+}
+
+/* Primary button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 26px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 0 rgba(108,71,255,0);
+  animation: btn-pulse 3s ease-in-out infinite;
+}
+.btn-accent:hover { background: var(--accent-h); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.22); }
+
+/* Animated border (form focus) */
+@property --a { syntax:"<angle>"; initial-value:0deg; inherits:false; }
+@keyframes aborder { to { --a: 360deg; } }
+.input-focus {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(var(--surface2), var(--surface2)) padding-box,
+    conic-gradient(from var(--a), var(--accent) 0%, var(--cyan) 33%, var(--green) 66%, var(--accent) 100%) border-box;
+  animation: aborder 3s linear infinite;
+}
+
+/* Button glow pulse */
+@keyframes btn-pulse {
+  0%,100% { box-shadow: 0 0 18px rgba(108,71,255,.45), 0 2px 24px rgba(108,71,255,.12); }
+  50%      { box-shadow: 0 0 32px rgba(108,71,255,.7),  0 2px 36px rgba(108,71,255,.22); }
+}
+
+/* Dot grid */
+.dot-grid {
+  background-image: radial-gradient(rgba(255,255,255,0.055) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+/* Divider line */
+.divider { border-top: 1px solid var(--border); }
